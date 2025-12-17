@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: harmonyos-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1113"
+      POSTGRES_DB: harmonyos
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: harmonyos-backend
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://postgres:1113@db:5432/harmonyos
+      JWT_SECRET: change-me-in-prod
+      CORS_ORIGIN: http://localhost:3000
+      ALLOW_DEMO_RESET: "true"
+    depends_on:
+      - db
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    container_name: harmonyos-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:4000
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  db_data:
+
+
